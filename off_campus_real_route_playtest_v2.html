@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>荆棘王庭的交易 - Hannah 视角互动影游试玩版</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d0f14;
+      --panel: #171a23;
+      --panel2: #202535;
+      --line: #363d50;
+      --text: #f4efe5;
+      --muted: #aca79d;
+      --gold: #d6b260;
+      --crown: #83a9df;
+      --jester: #d0a147;
+      --romance: #d7839a;
+      --court: #85c69e;
+      --distance: #9b93b6;
+      --bad: #c76767;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #11141b;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 20px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    header p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    main {
+      display: grid;
+      grid-template-columns: 410px minmax(760px, 1fr);
+      min-height: calc(100vh - 76px);
+    }
+    aside {
+      border-right: 1px solid var(--line);
+      padding: 16px;
+      overflow: auto;
+      max-height: calc(100vh - 76px);
+    }
+    .graphPane {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-width: 0;
+      max-height: calc(100vh - 76px);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      background: #11141b;
+      border-bottom: 1px solid var(--line);
+    }
+    button, select {
+      min-height: 38px;
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--gold); }
+    .primary { background: #2b2418; border-color: #8a7138; color: #ffe1a0; }
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .routeTag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    h2, h3 { margin: 0 0 8px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; color: #f0d697; }
+    .muted { color: var(--muted); }
+    .story {
+      display: grid;
+      gap: 8px;
+    }
+    .line {
+      background: #10131a;
+      border: 1px solid #2b3142;
+      border-radius: 7px;
+      padding: 10px 11px;
+      font-size: 14px;
+    }
+    .line .speaker {
+      display: block;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .line.narration {
+      color: #d8d0bf;
+      border-color: #3c4559;
+    }
+    .resultCard {
+      border-color: #8a7138;
+      background: #17130e;
+    }
+    .choice {
+      width: 100%;
+      text-align: left;
+      margin: 8px 0;
+      background: #1b2030;
+    }
+    .choice small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .choice b {
+      display: block;
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .choice .choicePlot {
+      color: #d8d0bf;
+      font-size: 13px;
+    }
+    details {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 9px 10px;
+      background: #10131a;
+    }
+    details + details { margin-top: 8px; }
+    summary {
+      cursor: pointer;
+      color: #f0d697;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tech {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .stat {
+      background: #10131a;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+      min-height: 50px;
+    }
+    .stat b { display: block; color: var(--gold); font-size: 12px; }
+    .log { max-height: 170px; overflow: auto; padding-left: 18px; color: var(--muted); font-size: 12px; }
+    .graphWrap {
+      overflow: auto;
+      background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    svg { min-width: 1780px; display: block; }
+    .laneLabel { fill: #d8d0bf; font-size: 13px; font-weight: 700; }
+    .edge { fill: none; stroke: #566074; stroke-width: 1.25; opacity: .58; }
+    .edge.route-crown { stroke: var(--crown); }
+    .edge.route-jester { stroke: var(--jester); }
+    .edge.route-romance { stroke: var(--romance); }
+    .edge.route-court { stroke: var(--court); }
+    .edge.route-distance { stroke: var(--distance); }
+    .edge.route-ending { stroke: var(--bad); }
+    .edge.active { stroke: #ffe09a; stroke-width: 3; opacity: 1; }
+    .node rect {
+      fill: #171b26;
+      stroke: #3c4559;
+      rx: 7;
+    }
+    .node text { fill: var(--text); font-size: 12px; pointer-events: none; }
+    .node .sub { fill: var(--muted); font-size: 10px; }
+    .node.common rect { stroke: #7d8294; }
+    .node.crown rect { stroke: var(--crown); }
+    .node.jester rect { stroke: var(--jester); }
+    .node.romance rect { stroke: var(--romance); }
+    .node.court rect { stroke: var(--court); }
+    .node.distance rect { stroke: var(--distance); }
+    .node.ending rect { stroke: var(--bad); fill: #24181d; }
+    .node.branch rect { fill: #211d16; stroke: #8a7138; }
+    .node.active rect { stroke: #ffe09a; stroke-width: 3; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-left: 1px solid var(--line);
+    }
+    .endingGrid {
+      display: grid;
+      gap: 8px;
+    }
+    .endingCard {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      background: #10131a;
+      cursor: pointer;
+    }
+    .endingCard:hover { border-color: var(--gold); }
+    .endingCard.active {
+      border-color: #ffe09a;
+      box-shadow: 0 0 0 1px rgba(255,224,154,.3);
+    }
+    .endingCard.bad { border-color: rgba(199,103,103,.65); }
+    .endingCard b { display: block; font-size: 13px; }
+    .endingCard span { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+      aside { max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+      .graphPane { max-height: none; min-height: 740px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>荆棘王庭的交易 · Hannah 视角试玩版</h1>
+    <p>玩家主控 Hannah：用女小丑的玩笑、骑士的判断和自己的边界，决定是否相信国王、调查旧权，或离开王庭。</p>
+  </header>
+  <main>
+    <aside>
+      <section class="section">
+        <div class="routeTag"><span class="dot" id="routeDot"></span><span id="routeName"></span></div>
+        <h2 id="sceneTitle"></h2>
+        <div class="muted" id="sceneSummary"></div>
+      </section>
+      <section class="section">
+        <h3>当前剧情</h3>
+        <div class="story" id="sceneScript"></div>
+      </section>
+      <section class="section">
+        <h3>选择</h3>
+        <div id="choices"></div>
+      </section>
+      <section class="section">
+        <h3>结局一览</h3>
+        <div class="endingGrid" id="endingCards"></div>
+      </section>
+      <section class="section">
+        <details>
+          <summary>调试信息：数值、flag、路线记录</summary>
+          <div class="tech">
+            <div class="stats" id="stats"></div>
+            <div class="legend" id="flags"></div>
+            <ol class="log" id="history"></ol>
+          </div>
+        </details>
+      </section>
+    </aside>
+    <section class="graphPane">
+      <div class="toolbar">
+        <button class="primary" id="restart">重新开始</button>
+        <button id="back">回退一步</button>
+        <button id="locate">定位当前节点</button>
+        <label>图视图
+          <select id="graphMode">
+            <option value="map">路线总览</option>
+            <option value="focus">当前节点展开</option>
+            <option value="full">完整细节</option>
+          </select>
+        </label>
+        <label>跳到 <select id="jump"></select></label>
+        <span class="hint" id="graphHint">默认只看五条路线主干，选项细节请切“当前节点展开”。</span>
+      </div>
+      <div class="graphWrap" id="graphWrap">
+        <svg id="graph" width="1780" height="2300"></svg>
+      </div>
+    </section>
+  </main>
+  <script>
+    const routeInfo = {
+      common:["公共开场", "#b6b0a2"],
+      crown:["王权线", "#83a9df"],
+      jester:["女小丑自由线", "#d0a147"],
+      romance:["亲密线", "#d7839a"],
+      court:["阴谋线", "#85c69e"],
+      distance:["疏离线", "#9b93b6"],
+      ending:["结局", "#c76767"]
+    };
+
+    const stats = { Trust:0, Spark:0, Crown:0, Jester:0, Court:0, Evidence:0 };
+    const flags = new Set();
+    let current = "COMMON_01";
+    let pending = null;
+    let graphMode = "map";
+    let history = [];
+    let stack = [];
+
+    const scenes = {
+      COMMON_01:{route:"common", layer:0, title:"王座召见", summary:"Hannah 第一次被押入王庭，玩家决定她怎样面对年轻国王与议会。", script:"侍从：陛下，冰卫队长 Hannah Wells 等候受审。\nGarrett：让她进来。\n旁白：这不是审判的开始，是路线的第一枚棋子。", choices:[
+        ch("在众目睽睽下行礼，用玩笑先刺回去","BR_C01_PUBLIC_THRONE","Hannah 当众进殿，没有示弱；她用第一句玩笑把议会的视线变成自己的舞台。","COMMON_02",{Crown:1},"public_throne"),
+        ch("等大殿清空后才摘下面具边缘","BR_C01_EMPTY_HALL","Hannah 发现 Garrett 没有公开羞辱她，于是少放下一层防备，但仍把退路握在手里。","COMMON_02",{Trust:1},"private_summons"),
+        ch("瞥见卷宗边角的旧摄政印","BR_C01_READ_DOSSIER","Hannah 比 Garrett 更早察觉卷宗不对，这不是单纯违令案，而是旧权借她试探国王。","COMMON_02",{Court:1,Evidence:1},"political_clause")
+      ]},
+      COMMON_02:{route:"common", layer:1, title:"女小丑入殿", summary:"Hannah 用玩笑测试国王，决定把他当敌人、同盟还是暂时的破绽。", script:"Hannah：陛下，我该跪左膝，还是跪右膝比较讨议会喜欢？\nGarrett：你该先学会闭嘴。\nHannah：那我今天恐怕要死得很难看。", choices:[
+        ch("用冷笑挡住审问","BR_C02_COLD","Garrett 用王权压场，Hannah 立刻戴上更厚的玩笑面具，不让任何人看见惧意。","COMMON_03",{Crown:1},"cold_start"),
+        ch("把他的笑意当成破绽继续试探","BR_C02_SPARK","Hannah 捕捉到 Garrett 的一瞬失控，确认国王并非完全属于王冠。","COMMON_03",{Spark:1},"shared_joke"),
+        ch("记下每个宣读罪名的人","BR_C02_PUBLIC_CHARGE","罪名被当众念出，Hannah 没有辩解，只把每一张落井下石的脸记进心里。","COMMON_03",{Court:1},"named_nobles")
+      ]},
+      COMMON_03:{route:"common", layer:2, title:"罪名与私令", summary:"Phil 把 Hannah 的违令包装成叛乱。", script:"Phil：她违抗军令，羞辱统帅，煽动冰卫队。\nHannah：我只说了实话。通常这在宫里比较罕见，所以显得像叛乱。\nGarrett：你说了什么？", choices:[
+        ch("把话锋引向 Phil 的军令来源","BR_C03_PRESS_PHIL","Hannah 用一句反问逼 Phil 解释军令来源，摄政旧权第一次露出影子。","COMMON_04",{Court:1,Evidence:1},"phil_pressure"),
+        ch("说出自己讽刺的真正对象","BR_C03_TRUST_HANNAH","Hannah 承认她刺的不是王冠，而是那些借王冠控制人的手。","COMMON_04",{Trust:1},"hannah_truth"),
+        ch("借国王的停顿争取喘息","BR_C03_ROYAL_PAUSE","Garrett 暂缓审判，Hannah 抓住这点时间判断谁会把偏袒传成罪名。","COMMON_04",{Crown:1,Court:-1},"court_rumor")
+      ]},
+      COMMON_04:{route:"common", layer:3, title:"契约门", summary:"这里是真正的路线分流点。选择后不再回同一主线，而进入不同路线链。", script:"Garrett：我帮你赢过审判。\nHannah：你想要什么？\nGarrett：你教我听懂王庭里的真话。\n系统：这不是一条线上的选择，而是五条路线的入口。", choices:[
+        ch("接受王令契约，但把它当战场","BR_GATE_CROWN","Hannah 接下写成王令的契约，决定从王权内部撬开 Phil 的控制。","CROWN_01",{Crown:2},"route_crown"),
+        ch("逼他写下：国王不得越界","BR_GATE_JESTER","Hannah 把边界写进契约，第一次让 Garrett 学会用权力约束自己。","JESTER_01",{Trust:1,Jester:2},"route_jester"),
+        ch("用一句“只是交易”遮住心跳","BR_GATE_ROMANCE","Hannah 把动心压进玩笑，进入亲密线，交易开始失控。","ROMANCE_01",{Spark:2,Trust:1},"route_romance"),
+        ch("追加调查条款，一起查 Phil","BR_GATE_COURT","Hannah 把契约改成调查同盟，决定亲手追查旧摄政权和议会。","COURT_01",{Court:2,Evidence:1},"route_court"),
+        ch("拒绝被契约定义，收起面具","BR_GATE_DISTANCE","Hannah 拒绝在没有边界的契约里交出自己，路线进入疏离线。","DISTANCE_01",{Crown:1,Trust:-1},"route_distance")
+      ]},
+
+      CROWN_01:{route:"crown", layer:4, title:"御前法庭", summary:"Hannah 在王权法庭里选择如何保全自己，并观察 Garrett 是否值得信任。", script:"Garrett 坐在高位，卷宗铺满王座台阶。\nHannah 站在下面，没有笑。\n旁白：王权可以保护人，也可以把人推远。", choices:[
+        ch("要求按王庭律公开保全自己","BR_CR01_LEGAL","Hannah 逼审判回到律法本身，让 Garrett 无法只用私情保护她。","CROWN_02",{Crown:1,Court:1},"legal_king"),
+        ch("私下提醒他谁在说谎","BR_CR01_PRIVATE","Hannah 主动给出王庭判断，关系转向更私密的信任。","ROMANCE_02",{Trust:1,Spark:1},"cross_romance"),
+        ch("主动站上证词中央","BR_CR01_WITNESS","Hannah 选择公开作证，阴谋线开启，但她也把自己置于危险中心。","COURT_02",{Court:1,Evidence:1,Jester:-1},"public_witness")
+      ]},
+      CROWN_02:{route:"crown", layer:5, title:"王冠不是盾", summary:"Phil 逼 Garrett 表态，Hannah 决定把旧权矛盾如何推到台前。", script:"Phil：国王最忌讳被小丑牵着走。\nGarrett：她没牵着我。她只是没有跪着说话。", choices:[
+        ch("把 Phil 的矛盾摊到台面","BR_CR02_DEFY_PHIL","Hannah 的沉默与注视迫使 Garrett 正面反抗 Phil，旧权冲突公开升级。","CROWN_03",{Crown:2},"defy_phil"),
+        ch("把旧军令交给 Allie 暗查","BR_CR02_ALLIE_FILE","Hannah 让 Allie 带走旧军令，阴谋线获得关键证据。","COURT_02",{Court:1,Evidence:1},"allie_file"),
+        ch("在走廊问他是不是担心她","BR_CR02_ADMIT_CARE","Hannah 主动戳破 Garrett 的关心，路线转入亲密线。","ROMANCE_02",{Spark:1,Trust:2},"admit_care")
+      ]},
+      CROWN_03:{route:"crown", layer:6, title:"城墙统帅", summary:"冰湖战场上，Hannah 选择相信国王指挥、夺回主攻权，还是独自冲入危险。", script:"远处冰面裂开，Hannah 已经冲向敌阵。\nLogan：陛下，命令？\nGarrett 握紧栏杆。", choices:[
+        ch("让他留在城墙，自己听令作战","BR_CR03_COMMANDER","Hannah 要求 Garrett 做统帅而不是英雄，冰卫队第一次真正服从他的战术。","CROWN_04",{Crown:1,Court:1},"commander"),
+        ch("要求主攻权","BR_CR03_TRUST_HANNAH","Hannah 当众拿走主攻权，证明自己不是王庭装饰。","JESTER_03",{Trust:1,Jester:1},"hannah_leads"),
+        ch("独自冲进裂冰区","BR_CR03_RECKLESS","Hannah 判断战局后冲进危险处，Garrett 失控下场，议会抓住国王失控的把柄。","DISTANCE_03",{Spark:1,Crown:-1,Court:-1},"reckless_king")
+      ]},
+      CROWN_04:{route:"crown", layer:7, title:"王座选择", summary:"王权线终局：Hannah 决定站到王座旁、退后观察，或让旧权重新吞没他。", script:"Phil 的旧权被撕开一角。\nHannah 站在王座台阶下，等 Garrett 说出最后的选择。", choices:[
+        ch("站到他身边，要求废除旧权","BR_CR04_TRUE","Hannah 选择站到王座旁，与 Garrett 一起废除摄政旧权。","END_TRUE",{Crown:2,Trust:2},"true_crown"),
+        ch("退到台阶尽头，看他独自加冕","BR_CR04_KING","Hannah 选择退后，Garrett 赢得王权，但她没有把自己交给王座。","END_KING",{Crown:2,Trust:-1},"king_alone"),
+        ch("把剩余证据递回给他，继续查 Phil","BR_CR04_COURT","Hannah 没有索要表白，而是把剩余证据交回同盟。","COURT_04",{Court:1,Evidence:1},"continue_investigation"),
+        ch("咽下最后一句反驳，换取王庭安静","BR_CR04_REGENT","Hannah 选择暂时沉默，Phil 把这份安静变成重新摄政的入口。","END_BAD_CROWN",{Crown:-2,Trust:-2,Court:-2},"regent_return")
+      ]},
+
+      JESTER_01:{route:"jester", layer:4, title:"剧场里的女小丑", summary:"Hannah 在剧场用玩笑说真话。", script:"空剧场里，Hannah 把铃铛放在掌心。\nHannah：你想让我说真话，还是说你能听的真话？", choices:[
+        ch("把真话完整说完","BR_JE01_FULL_TRUTH","Hannah 没有被打断，她第一次把女小丑职位当成武器而不是羞辱。","JESTER_02",{Jester:2,Trust:1},"full_truth"),
+        ch("让他看见自己害怕失控的过去","BR_JE01_PAST","Hannah 露出边界深处的旧伤，路线转向亲密线。","ROMANCE_02",{Trust:1,Spark:1},"ask_past"),
+        ch("当场顶回：我的真话不是你的风险","BR_JE01_SILENCE","Garrett 试图保护她，Hannah 听见的却是命令。","DISTANCE_01",{Trust:-1,Crown:1},"silence_order")
+      ]},
+      JESTER_02:{route:"jester", layer:5, title:"Hannah 自辩", summary:"Hannah 自己站上审判中央。", script:"Hannah：他们让我笑，是因为女人愤怒时太吓人。\nHannah：但我今天不是来逗笑谁的。", choices:[
+        ch("只点头，不让他替自己辩护","BR_JE02_NOD","Hannah 没有让 Garrett 抢走她的战场，凭自己的声音赢得冰卫队尊重。","JESTER_03",{Jester:2,Trust:1},"self_defense"),
+        ch("允许他用王权撑一次场","BR_JE02_CROWN_SUPPORT","Hannah 允许 Garrett 站出来支撑她，路线短暂回到王权线。","CROWN_02",{Crown:1,Trust:1},"king_support"),
+        ch("在自辩中指出旧摄政印","BR_JE02_DOCUMENT","Hannah 在自辩中指出旧摄政印，路线转向阴谋线。","COURT_02",{Evidence:1,Court:1},"document_clue")
+      ]},
+      JESTER_03:{route:"jester", layer:6, title:"冰湖主攻", summary:"Hannah 证明她不是王庭装饰。", script:"Hannah 踏上冰面，铃铛被风吹得很轻。\nGarrett 在城墙上没有立刻下令。", choices:[
+        ch("独自破局，不等他的命令","BR_JE03_TRUST_DUEL","Hannah 自己破局，回头看见 Garrett 终于忍住没有插手。","JESTER_04",{Jester:2,Trust:1},"trust_duel"),
+        ch("回头确认他是否看见左翼破绽","BR_JE03_WARN","Hannah 的眼神暴露危险，Garrett 出声提醒，也暴露他太在意她。","ROMANCE_03",{Spark:1,Trust:1},"warn_left"),
+        ch("示意弓手压制，逼战术线回王权","BR_JE03_ARCHERS","Hannah 接受弓手压制救局，王权线重新抬头。","CROWN_03",{Knights:1,Crown:1},"archer_cover")
+      ]},
+      JESTER_04:{route:"jester", layer:7, title:"铃声远近", summary:"自由线终局：Hannah 决定留下还是离开。", script:"Hannah 把面具放在台阶上。\nHannah：如果我留下，是因为我选，不是因为你准许。", choices:[
+        ch("留下，但保留女小丑与骑士身份","BR_JE04_TRUE","Hannah 选择站在他身边，但不让任何人重新定义她。","END_TRUE",{Trust:2,Jester:2},"free_together"),
+        ch("让他用请求说出挽留","BR_JE04_ROMANCE","Hannah 不接受命令，只等 Garrett 用请求而非王令挽留她。","ROMANCE_04",{Spark:2,Trust:1},"romance_request"),
+        ch("带着铃铛离开王庭","BR_JE04_LEAVE","Hannah 带着铃铛远行，Garrett 没有追。","END_JESTER",{Jester:2,Trust:-1},"let_her_go")
+      ]},
+
+      ROMANCE_01:{route:"romance", layer:4, title:"镜厅交易", summary:"交易开始带上暧昧。", script:"镜子里，王冠和铃铛重叠在一起。\nHannah：风险评估需要盯着嘴唇？\nGarrett：你的嘴最危险。", choices:[
+        ch("继续靠近，看看谁先退","BR_RO01_CLOSE","Hannah 继续靠近，Garrett 没有退，交易开始变得危险。","ROMANCE_02",{Spark:2},"close_practice"),
+        ch("提起 Justin，试探他的占有欲","BR_RO01_JUSTIN","Hannah 借 Justin 试探 Garrett，却误会他把她当游戏。","DISTANCE_02",{Spark:-1,Trust:-1},"jealous_misread"),
+        ch("把暧昧重新写进边界条款","BR_RO01_BOUNDARY","Hannah 用边界托住暧昧，路线转向女小丑自由线。","JESTER_01",{Trust:1,Jester:1},"romance_boundary")
+      ]},
+      ROMANCE_02:{route:"romance", layer:5, title:"北塔面具", summary:"面具归还，几乎亲吻。", script:"Garrett 把女小丑面具递回去。\nHannah：你知道这不只是道具吧？\nGarrett：所以我没有替你戴。", choices:[
+        ch("允许他替自己戴回面具","BR_RO02_PLACE_MASK","Hannah 允许 Garrett 指尖停在脸侧，两人都忘了开玩笑。","ROMANCE_03",{Spark:2},"place_mask"),
+        ch("把面具拿回自己手里","BR_RO02_RETURN_MASK","Hannah 让面具回到自己手里，选择权也回到自己手里。","JESTER_02",{Trust:1,Jester:1},"return_choice"),
+        ch("看见他想锁面具，立刻退后","BR_RO02_LOCK_MASK","Garrett 以为在保护她，Hannah 看到的是控制。","DISTANCE_02",{Trust:-2},"lock_mask")
+      ]},
+      ROMANCE_03:{route:"romance", layer:6, title:"塔楼吻前", summary:"警钟响起前，关系越过交易边界。", script:"雪落在两人之间。\nHannah：如果我不说话，我会吻你。\n远处警钟响起。", choices:[
+        ch("先吻他，再奔向战场","BR_RO03_KISS","Hannah 先越过交易边界，战场变成未说出口的承诺。","ROMANCE_04",{Spark:3,Trust:1},"first_kiss"),
+        ch("压下吻意，先去战场","BR_RO03_DUTY","Hannah 把情感压进职责，与 Garrett 并肩奔向战场。","CROWN_03",{Crown:1,Trust:1},"duty_first"),
+        ch("听见命令后关上眼神","BR_RO03_COMMAND","保护变成命令，Hannah 的眼神彻底关上。","DISTANCE_03",{Trust:-2},"control_mistake")
+      ]},
+      ROMANCE_04:{route:"romance", layer:7, title:"私密花园", summary:"亲密线终局：Hannah 决定公开、私下相爱，还是先完成政治清算。", script:"雪后的花园里，Hannah 把铃铛挂在枯枝上。\nGarrett：没有交易了。\nHannah：那你拿什么留我？", choices:[
+        ch("牵住他的手回王庭","BR_RO04_PUBLIC","Hannah 把私情变成公开同盟，若证据足够进入真结局。","END_TRUE",{Spark:1,Trust:2},"public_love"),
+        ch("把他留在无人花园里接吻","BR_RO04_PRIVATE","Hannah 选择先保护关系本身，政治线留下余波。","END_ROMANCE",{Spark:2},"private_kiss"),
+        ch("提出先解决 Phil，再谈我们","BR_RO04_COURT","Hannah 要求先完成证据链，路线转向阴谋线。","COURT_03",{Evidence:1,Court:1},"solve_first")
+      ]},
+
+      COURT_01:{route:"court", layer:4, title:"旧摄政印", summary:"契约成为调查 Phil 的同盟。", script:"Garrett 把卷宗摊开。\nHannah：这枚印章不该还在使用。\nGarrett：所以有人还把我当孩子。", choices:[
+        ch("追查军令资金流","BR_CO01_MONEY","Hannah 追到账本里绕开王室的拨款，阴谋线加深。","COURT_02",{Evidence:2,Court:1},"money_trail"),
+        ch("以证人身份接近议会","BR_CO01_WITNESS","Hannah 进入危险中心，路线暂时转到自由线。","JESTER_02",{Jester:1,Evidence:1},"witness_jester"),
+        ch("故意当面试探 Phil","BR_CO01_CONFRONT","Hannah 打草惊蛇，Phil 提前设局。","CROWN_02",{Crown:1,Court:-1},"warn_phil")
+      ]},
+      COURT_02:{route:"court", layer:5, title:"Allie 情报网", summary:"剧团、仆从、骑士团开始收集真相。", script:"Allie 把一张座次表放到桌上。\nAllie：王庭里最爱说话的人，也最怕别人记得他说过什么。", choices:[
+        ch("请 Allie 散布反向谣言","BR_CO02_ALLIE","Hannah 让 Allie 把谣言改写成 Phil 害怕女小丑的故事。","COURT_03",{Court:1,Evidence:1},"allie_network"),
+        ch("请 Logan 带骑士作证","BR_CO02_LOGAN","Hannah 请 Logan 收集冰卫队证词，王权线获得军方支撑。","CROWN_03",{Court:1},"logan_witness"),
+        ch("要求 Garrett 把全部计划告诉自己","BR_CO02_TELL_HER","Hannah 不再接受被排除在风险之外，路线转向亲密线。","ROMANCE_03",{Trust:2},"tell_hannah")
+      ]},
+      COURT_03:{route:"court", layer:6, title:"Phil 陷阱", summary:"证据链即将闭合，也可能断裂。", script:"Phil：歌不能定罪。\nHannah：不能。但能让所有人记得你说过什么。\nGarrett：那就让他们听完。", choices:[
+        ch("把完整证据链摊开","BR_CO03_FULL","Hannah 把军令、账本、证词连成闭环，王庭倒向你们。","COURT_04",{Evidence:2,Court:2},"full_evidence"),
+        ch("只公布足够逼退 Phil 的证据","BR_CO03_PARTIAL","Hannah 选择保留一部分证据，Phil 被迫退一步但没有倒台。","ROMANCE_04",{Court:1},"partial_victory"),
+        ch("证据不全仍然开庭","BR_CO03_FAIL","Hannah 赌上自己开庭，证据链断裂后 Phil 反咬她误导国王。","END_BAD_TRIAL",{Court:-3},"failed_trial")
+      ]},
+      COURT_04:{route:"court", layer:7, title:"终局审判", summary:"阴谋线终局：Hannah 决定亲自作证、让 Garrett 判决，或让冰卫队共同出声。", script:"证据铺在王座台阶上。\nPhil 第一次没有立刻说话。\n全王庭等着 Garrett 的判决。", choices:[
+        ch("摘下面具，以自己的名字作证","BR_CO04_HANNAH","Hannah 以自己的名字面对王庭，真结局条件成熟。","END_TRUE",{Jester:2,Trust:1},"hannah_testifies"),
+        ch("退后一步，让 Garrett 独自公布判决","BR_CO04_KING","Hannah 退后一步，Garrett 赢得政治胜利，但她没有站到他身边。","END_KING",{Crown:2},"king_verdict"),
+        ch("请冰卫队共同作证","BR_CO04_KNIGHTS","Hannah 让冰卫队共同作证，这不再是私情，而是整个王国反对旧权。","END_TRUE",{Court:2,Trust:1},"knights_testify")
+      ]},
+
+      DISTANCE_01:{route:"distance", layer:4, title:"冷契约", summary:"Hannah 感到契约变冷，决定要他修正、保持距离，或借旁人传话。", script:"Garrett 把契约推远。\nHannah：所以你还是要当国王。\nGarrett：我本来就是。", choices:[
+        ch("先开口要求他道歉并改条款","BR_DI01_APOLOGY","Hannah 逼 Garrett 意识到他把保护说成命令，路线回到亲密线入口。","ROMANCE_01",{Trust:1},"early_apology"),
+        ch("笑着后退，保持王权距离","BR_DI01_KEEP_DISTANCE","Hannah 笑着退后，从此每句话都像隔着面具。","DISTANCE_02",{Crown:1,Trust:-1},"keep_distance"),
+        ch("让 Allie 代为沟通","BR_DI01_ALLIE","Hannah 不想亲自靠近，只能把误会交给 Allie 带去情报线。","COURT_01",{Court:1},"allie_proxy")
+      ]},
+      DISTANCE_02:{route:"distance", layer:5, title:"误会舞会", summary:"误会舞会里，Hannah 决定沉默、给他解释机会，或接受旁人转述。", script:"舞会里，Garrett 和 Justin 共舞。\n柱影后的 Hannah 笑得像什么都不在意。\n旁白：误会有时候比谎言更安静。", choices:[
+        ch("远远看着，不解释自己的误会","BR_DI02_WATCH","Hannah 认定 Garrett 选择了王庭规矩。","DISTANCE_03",{Trust:-1},"watch_silence"),
+        ch("去北塔等他亲自解释","BR_DI02_TOWER","Hannah 把最后一次解释机会留在北塔，路线回到亲密线。","ROMANCE_02",{Spark:1,Trust:1},"go_tower"),
+        ch("接受 Justin 代为解释，误会更深","BR_DI02_JUSTIN","Hannah 接受外人的转述，却因此更确定 Garrett 在逃避。","DISTANCE_03",{Trust:-2},"justin_mistake")
+      ]},
+      DISTANCE_03:{route:"distance", layer:6, title:"控制失误", summary:"保护变成命令后，Hannah 决定是否听他道歉、自由离开，或彻底关门。", script:"Garrett：你留下。\nHannah：这是国王的命令？\nGarrett：这是我不想失去你。\nHannah：听起来一样。", choices:[
+        ch("等他摘下王冠再听道歉","BR_DI03_REMOVE_CROWN","Hannah 没有马上原谅，但在 Garrett 摘下王冠后停下脚步。","ROMANCE_03",{Trust:2,Crown:1},"remove_crown"),
+        ch("选择自由离开","BR_DI03_LET_GO","Hannah 选择自由离开，Garrett 没有追。","END_JESTER",{Jester:2,Trust:-1},"let_go"),
+        ch("听见王令后彻底关上门","BR_DI03_DOUBLE_DOWN","Hannah 把最后一点信任收回；Phil 借机反扑。","END_BAD_CONTROL",{Trust:-3,Court:-2},"double_down")
+      ]}
+    };
+
+    const endings = {
+      END_TRUE:{route:"ending", layer:8, title:"True Ending · 王权与真话并肩", summary:"Garrett 和 Hannah 公开成为同盟与恋人。", script:"Garrett：站到我身边。\nHannah：不是因为你准许。\nGarrett：因为你选择。\n系统：王冠和铃铛同时响起。"},
+      END_ROMANCE:{route:"ending", layer:8, title:"Romance Ending · 私密花园", summary:"他们选择先保护关系，政治危机留有余波。", script:"Hannah：没有交易了。\nGarrett：那我用请求。\nHannah：学得很慢。\nGarrett：但我学会了。"},
+      END_KING:{route:"ending", layer:8, title:"King Ending · 独坐冰王座", summary:"Garrett 赢得王权，但 Hannah 没有留下。", script:"王冠终于只属于 Garrett。\n可王座旁边没有铃声。\n旁白：胜利有时也很安静。"},
+      END_JESTER:{route:"ending", layer:8, title:"Jester Ending · 铃声远去", summary:"Hannah 带着自由离开王庭。", script:"Hannah 没有回头。\nGarrett 也没有追。\n因为他终于明白，爱不是追回自由的人。"},
+      END_BAD_CROWN:{route:"ending", layer:8, title:"Bad Ending · 摄政归来", summary:"Garrett 用退让换来安静，Phil 重新握住王冠阴影。", script:"Phil：陛下终于学会了安静。\nGarrett 坐在王座上，却像坐在别人的判决里。\nHannah 的铃声没有再进宫。"},
+      END_BAD_TRIAL:{route:"ending", layer:8, title:"Bad Ending · 断裂证据", summary:"证据不全开庭，Hannah 被当作误导国王的替罪羊。", script:"卷宗被一页页合上。\nPhil 说：看，陛下被一个小丑骗了。\nGarrett 终于站起身，却已经太迟。"},
+      END_BAD_CONTROL:{route:"ending", layer:8, title:"Bad Ending · 王令牢笼", summary:"Garrett 试图用王令留下 Hannah，最终把爱变成囚笼。", script:"Garrett：我只是想保护你。\nHannah：你保护的是你自己不失去。\n铃铛被锁进抽屉，王庭安静得像一场惩罚。"}
+    };
+
+    const branchScripts = {
+          "BR_C01_PUBLIC_THRONE": "选择结果视频：BR_C01_PUBLIC_THRONE\nHannah 的选择：「在众目睽睽下行礼，用玩笑先刺回去」\n镜头动作：Hannah 当众进殿，没有示弱；她用第一句玩笑把议会的视线变成自己的舞台。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_02，并携带 flag「public_throne」。",
+          "BR_C01_EMPTY_HALL": "选择结果视频：BR_C01_EMPTY_HALL\nHannah 的选择：「等大殿清空后才摘下面具边缘」\n镜头动作：Hannah 发现 Garrett 没有公开羞辱她，于是少放下一层防备，但仍把退路握在手里。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_02，并携带 flag「private_summons」。",
+          "BR_C01_READ_DOSSIER": "选择结果视频：BR_C01_READ_DOSSIER\nHannah 的选择：「瞥见卷宗边角的旧摄政印」\n镜头动作：Hannah 比 Garrett 更早察觉卷宗不对，这不是单纯违令案，而是旧权借她试探国王。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_02，并携带 flag「political_clause」。",
+          "BR_C02_COLD": "选择结果视频：BR_C02_COLD\nHannah 的选择：「用冷笑挡住审问」\n镜头动作：Garrett 用王权压场，Hannah 立刻戴上更厚的玩笑面具，不让任何人看见惧意。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_03，并携带 flag「cold_start」。",
+          "BR_C02_SPARK": "选择结果视频：BR_C02_SPARK\nHannah 的选择：「把他的笑意当成破绽继续试探」\n镜头动作：Hannah 捕捉到 Garrett 的一瞬失控，确认国王并非完全属于王冠。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_03，并携带 flag「shared_joke」。",
+          "BR_C02_PUBLIC_CHARGE": "选择结果视频：BR_C02_PUBLIC_CHARGE\nHannah 的选择：「记下每个宣读罪名的人」\n镜头动作：罪名被当众念出，Hannah 没有辩解，只把每一张落井下石的脸记进心里。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_03，并携带 flag「named_nobles」。",
+          "BR_C03_PRESS_PHIL": "选择结果视频：BR_C03_PRESS_PHIL\nHannah 的选择：「把话锋引向 Phil 的军令来源」\n镜头动作：Hannah 用一句反问逼 Phil 解释军令来源，摄政旧权第一次露出影子。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_04，并携带 flag「phil_pressure」。",
+          "BR_C03_TRUST_HANNAH": "选择结果视频：BR_C03_TRUST_HANNAH\nHannah 的选择：「说出自己讽刺的真正对象」\n镜头动作：Hannah 承认她刺的不是王冠，而是那些借王冠控制人的手。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_04，并携带 flag「hannah_truth」。",
+          "BR_C03_ROYAL_PAUSE": "选择结果视频：BR_C03_ROYAL_PAUSE\nHannah 的选择：「借国王的停顿争取喘息」\n镜头动作：Garrett 暂缓审判，Hannah 抓住这点时间判断谁会把偏袒传成罪名。\nHannah（抬眼）：那我会看着你怎么承担。\nGarrett（压低声音）：我做了选择，就会承担它的后果。\n动作：她没有退下，只把铃铛握进掌心；她第一次意识到，这不是普通审判。\n转场：画面切到 COMMON_04，并携带 flag「court_rumor」。",
+          "BR_GATE_CROWN": "选择结果视频：BR_GATE_CROWN\nHannah 的选择：「接受王令契约，但把它当战场」\n镜头动作：Hannah 接下写成王令的契约，决定从王权内部撬开 Phil 的控制。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 CROWN_01，并携带 flag「route_crown」。",
+          "BR_GATE_JESTER": "选择结果视频：BR_GATE_JESTER\nHannah 的选择：「逼他写下：国王不得越界」\n镜头动作：Hannah 把边界写进契约，第一次让 Garrett 学会用权力约束自己。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 JESTER_01，并携带 flag「route_jester」。",
+          "BR_GATE_ROMANCE": "选择结果视频：BR_GATE_ROMANCE\nHannah 的选择：「用一句“只是交易”遮住心跳」\n镜头动作：Hannah 把动心压进玩笑，进入亲密线，交易开始失控。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 ROMANCE_01，并携带 flag「route_romance」。",
+          "BR_GATE_COURT": "选择结果视频：BR_GATE_COURT\nHannah 的选择：「追加调查条款，一起查 Phil」\n镜头动作：Hannah 把契约改成调查同盟，决定亲手追查旧摄政权和议会。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 COURT_01，并携带 flag「route_court」。",
+          "BR_GATE_DISTANCE": "选择结果视频：BR_GATE_DISTANCE\nHannah 的选择：「拒绝被契约定义，收起面具」\n镜头动作：Hannah 拒绝在没有边界的契约里交出自己，路线进入疏离线。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 DISTANCE_01，并携带 flag「route_distance」。",
+          "BR_CR01_LEGAL": "选择结果视频：BR_CR01_LEGAL\nHannah 的选择：「要求按王庭律公开保全自己」\n镜头动作：Hannah 逼审判回到律法本身，让 Garrett 无法只用私情保护她。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 CROWN_02，并携带 flag「legal_king」。",
+          "BR_CR01_PRIVATE": "选择结果视频：BR_CR01_PRIVATE\nHannah 的选择：「私下提醒他谁在说谎」\n镜头动作：Hannah 主动给出王庭判断，关系转向更私密的信任。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 ROMANCE_02，并携带 flag「cross_romance」。",
+          "BR_CR01_WITNESS": "选择结果视频：BR_CR01_WITNESS\nHannah 的选择：「主动站上证词中央」\n镜头动作：Hannah 选择公开作证，阴谋线开启，但她也把自己置于危险中心。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 COURT_02，并携带 flag「public_witness」。",
+          "BR_CR02_DEFY_PHIL": "选择结果视频：BR_CR02_DEFY_PHIL\nHannah 的选择：「把 Phil 的矛盾摊到台面」\n镜头动作：Hannah 的沉默与注视迫使 Garrett 正面反抗 Phil，旧权冲突公开升级。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 CROWN_03，并携带 flag「defy_phil」。",
+          "BR_CR02_ALLIE_FILE": "选择结果视频：BR_CR02_ALLIE_FILE\nHannah 的选择：「把旧军令交给 Allie 暗查」\n镜头动作：Hannah 让 Allie 带走旧军令，阴谋线获得关键证据。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 COURT_02，并携带 flag「allie_file」。",
+          "BR_CR02_ADMIT_CARE": "选择结果视频：BR_CR02_ADMIT_CARE\nHannah 的选择：「在走廊问他是不是担心她」\n镜头动作：Hannah 主动戳破 Garrett 的关心，路线转入亲密线。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 ROMANCE_02，并携带 flag「admit_care」。",
+          "BR_CR03_COMMANDER": "选择结果视频：BR_CR03_COMMANDER\nHannah 的选择：「让他留在城墙，自己听令作战」\n镜头动作：Hannah 要求 Garrett 做统帅而不是英雄，冰卫队第一次真正服从他的战术。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 CROWN_04，并携带 flag「commander」。",
+          "BR_CR03_TRUST_HANNAH": "选择结果视频：BR_CR03_TRUST_HANNAH\nHannah 的选择：「要求主攻权」\n镜头动作：Hannah 当众拿走主攻权，证明自己不是王庭装饰。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 JESTER_03，并携带 flag「hannah_leads」。",
+          "BR_CR03_RECKLESS": "选择结果视频：BR_CR03_RECKLESS\nHannah 的选择：「独自冲进裂冰区」\n镜头动作：Hannah 判断战局后冲进危险处，Garrett 失控下场，议会抓住国王失控的把柄。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 DISTANCE_03，并携带 flag「reckless_king」。",
+          "BR_CR04_TRUE": "选择结果视频：BR_CR04_TRUE\nHannah 的选择：「站到他身边，要求废除旧权」\n镜头动作：Hannah 选择站到王座旁，与 Garrett 一起废除摄政旧权。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 END_TRUE，并携带 flag「true_crown」。",
+          "BR_CR04_KING": "选择结果视频：BR_CR04_KING\nHannah 的选择：「退到台阶尽头，看他独自加冕」\n镜头动作：Hannah 选择退后，Garrett 赢得王权，但她没有把自己交给王座。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 END_KING，并携带 flag「king_alone」。",
+          "BR_CR04_COURT": "选择结果视频：BR_CR04_COURT\nHannah 的选择：「把剩余证据递回给他，继续查 Phil」\n镜头动作：Hannah 没有索要表白，而是把剩余证据交回同盟。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她站在台阶下，没有低头；他被迫在她的目光里重新理解王权。\n转场：画面切到 COURT_04，并携带 flag「continue_investigation」。",
+          "BR_CR04_REGENT": "选择结果视频：BR_CR04_REGENT\nHannah 的选择：「咽下最后一句反驳，换取王庭安静」\n镜头动作：Hannah 选择暂时沉默，Phil 把这份安静变成重新摄政的入口。\nHannah：那就别让王冠挡住你看见我。\nGarrett（看向王冠）：王冠不是借口，今天它是我的责任。\n动作：她没有当场揭穿 Phil，只把铃铛握得发白；那一点沉默被摄政旧权吞下，王冠重新落进阴影里。\n转场：画面切到 END_BAD_CROWN，并携带 flag「regent_return」。",
+          "BR_JE01_FULL_TRUTH": "选择结果视频：BR_JE01_FULL_TRUTH\nHannah 的选择：「把真话完整说完」\n镜头动作：Hannah 没有被打断，她第一次把女小丑职位当成武器而不是羞辱。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 JESTER_02，并携带 flag「full_truth」。",
+          "BR_JE01_PAST": "选择结果视频：BR_JE01_PAST\nHannah 的选择：「让他看见自己害怕失控的过去」\n镜头动作：Hannah 露出边界深处的旧伤，路线转向亲密线。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 ROMANCE_02，并携带 flag「ask_past」。",
+          "BR_JE01_SILENCE": "选择结果视频：BR_JE01_SILENCE\nHannah 的选择：「当场顶回：我的真话不是你的风险」\n镜头动作：Garrett 试图保护她，Hannah 听见的却是命令。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 DISTANCE_01，并携带 flag「silence_order」。",
+          "BR_JE02_NOD": "选择结果视频：BR_JE02_NOD\nHannah 的选择：「只点头，不让他替自己辩护」\n镜头动作：Hannah 没有让 Garrett 抢走她的战场，凭自己的声音赢得冰卫队尊重。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 JESTER_03，并携带 flag「self_defense」。",
+          "BR_JE02_CROWN_SUPPORT": "选择结果视频：BR_JE02_CROWN_SUPPORT\nHannah 的选择：「允许他用王权撑一次场」\n镜头动作：Hannah 允许 Garrett 站出来支撑她，路线短暂回到王权线。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 CROWN_02，并携带 flag「king_support」。",
+          "BR_JE02_DOCUMENT": "选择结果视频：BR_JE02_DOCUMENT\nHannah 的选择：「在自辩中指出旧摄政印」\n镜头动作：Hannah 在自辩中指出旧摄政印，路线转向阴谋线。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 COURT_02，并携带 flag「document_clue」。",
+          "BR_JE03_TRUST_DUEL": "选择结果视频：BR_JE03_TRUST_DUEL\nHannah 的选择：「独自破局，不等他的命令」\n镜头动作：Hannah 自己破局，回头看见 Garrett 终于忍住没有插手。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 JESTER_04，并携带 flag「trust_duel」。",
+          "BR_JE03_WARN": "选择结果视频：BR_JE03_WARN\nHannah 的选择：「回头确认他是否看见左翼破绽」\n镜头动作：Hannah 的眼神暴露危险，Garrett 出声提醒，也暴露他太在意她。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 ROMANCE_03，并携带 flag「warn_left」。",
+          "BR_JE03_ARCHERS": "选择结果视频：BR_JE03_ARCHERS\nHannah 的选择：「示意弓手压制，逼战术线回王权」\n镜头动作：Hannah 接受弓手压制救局，王权线重新抬头。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 CROWN_03，并携带 flag「archer_cover」。",
+          "BR_JE04_TRUE": "选择结果视频：BR_JE04_TRUE\nHannah 的选择：「留下，但保留女小丑与骑士身份」\n镜头动作：Hannah 选择站在他身边，但不让任何人重新定义她。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 END_TRUE，并携带 flag「free_together」。",
+          "BR_JE04_ROMANCE": "选择结果视频：BR_JE04_ROMANCE\nHannah 的选择：「让他用请求说出挽留」\n镜头动作：Hannah 不接受命令，只等 Garrett 用请求而非王令挽留她。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 ROMANCE_04，并携带 flag「romance_request」。",
+          "BR_JE04_LEAVE": "选择结果视频：BR_JE04_LEAVE\nHannah 的选择：「带着铃铛离开王庭」\n镜头动作：Hannah 带着铃铛远行，Garrett 没有追。\nHannah（笑意很淡）：很好，陛下，终于学会听了。\nGarrett：这一次我不替你说。\n动作：她摘下半边面具，用自己的声音接住全场目光。\n转场：画面切到 END_JESTER，并携带 flag「let_her_go」。",
+          "BR_RO01_CLOSE": "选择结果视频：BR_RO01_CLOSE\nHannah 的选择：「继续靠近，看看谁先退」\n镜头动作：Hannah 继续靠近，Garrett 没有退，交易开始变得危险。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 ROMANCE_02，并携带 flag「close_practice」。",
+          "BR_RO01_JUSTIN": "选择结果视频：BR_RO01_JUSTIN\nHannah 的选择：「提起 Justin，试探他的占有欲」\n镜头动作：Hannah 借 Justin 试探 Garrett，却误会他把她当游戏。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 DISTANCE_02，并携带 flag「jealous_misread」。",
+          "BR_RO01_BOUNDARY": "选择结果视频：BR_RO01_BOUNDARY\nHannah 的选择：「把暧昧重新写进边界条款」\n镜头动作：Hannah 用边界托住暧昧，路线转向女小丑自由线。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 JESTER_01，并携带 flag「romance_boundary」。",
+          "BR_RO02_PLACE_MASK": "选择结果视频：BR_RO02_PLACE_MASK\nHannah 的选择：「允许他替自己戴回面具」\n镜头动作：Hannah 允许 Garrett 指尖停在脸侧，两人都忘了开玩笑。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 ROMANCE_03，并携带 flag「place_mask」。",
+          "BR_RO02_RETURN_MASK": "选择结果视频：BR_RO02_RETURN_MASK\nHannah 的选择：「把面具拿回自己手里」\n镜头动作：Hannah 让面具回到自己手里，选择权也回到自己手里。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 JESTER_02，并携带 flag「return_choice」。",
+          "BR_RO02_LOCK_MASK": "选择结果视频：BR_RO02_LOCK_MASK\nHannah 的选择：「看见他想锁面具，立刻退后」\n镜头动作：Garrett 以为在保护她，Hannah 看到的是控制。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 DISTANCE_02，并携带 flag「lock_mask」。",
+          "BR_RO03_KISS": "选择结果视频：BR_RO03_KISS\nHannah 的选择：「先吻他，再奔向战场」\n镜头动作：Hannah 先越过交易边界，战场变成未说出口的承诺。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 ROMANCE_04，并携带 flag「first_kiss」。",
+          "BR_RO03_DUTY": "选择结果视频：BR_RO03_DUTY\nHannah 的选择：「压下吻意，先去战场」\n镜头动作：Hannah 把情感压进职责，与 Garrett 并肩奔向战场。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 CROWN_03，并携带 flag「duty_first」。",
+          "BR_RO03_COMMAND": "选择结果视频：BR_RO03_COMMAND\nHannah 的选择：「听见命令后关上眼神」\n镜头动作：保护变成命令，Hannah 的眼神彻底关上。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 DISTANCE_03，并携带 flag「control_mistake」。",
+          "BR_RO04_PUBLIC": "选择结果视频：BR_RO04_PUBLIC\nHannah 的选择：「牵住他的手回王庭」\n镜头动作：Hannah 把私情变成公开同盟，若证据足够进入真结局。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 END_TRUE，并携带 flag「public_love」。",
+          "BR_RO04_PRIVATE": "选择结果视频：BR_RO04_PRIVATE\nHannah 的选择：「把他留在无人花园里接吻」\n镜头动作：Hannah 选择先保护关系本身，政治线留下余波。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 END_ROMANCE，并携带 flag「private_kiss」。",
+          "BR_RO04_COURT": "选择结果视频：BR_RO04_COURT\nHannah 的选择：「提出先解决 Phil，再谈我们」\n镜头动作：Hannah 要求先完成证据链，路线转向阴谋线。\nHannah：那就别用国王的语气说。\nGarrett：我不想再把这叫交易。\n动作：两人之间的距离只剩半步，铃铛声和呼吸声同时停住。\n转场：画面切到 COURT_03，并携带 flag「solve_first」。",
+          "BR_CO01_MONEY": "选择结果视频：BR_CO01_MONEY\nHannah 的选择：「追查军令资金流」\n镜头动作：Hannah 追到账本里绕开王室的拨款，阴谋线加深。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 COURT_02，并携带 flag「money_trail」。",
+          "BR_CO01_WITNESS": "选择结果视频：BR_CO01_WITNESS\nHannah 的选择：「以证人身份接近议会」\n镜头动作：Hannah 进入危险中心，路线暂时转到自由线。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 JESTER_02，并携带 flag「witness_jester」。",
+          "BR_CO01_CONFRONT": "选择结果视频：BR_CO01_CONFRONT\nHannah 的选择：「故意当面试探 Phil」\n镜头动作：Hannah 打草惊蛇，Phil 提前设局。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 CROWN_02，并携带 flag「warn_phil」。",
+          "BR_CO02_ALLIE": "选择结果视频：BR_CO02_ALLIE\nHannah 的选择：「请 Allie 散布反向谣言」\n镜头动作：Hannah 让 Allie 把谣言改写成 Phil 害怕女小丑的故事。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 COURT_03，并携带 flag「allie_network」。",
+          "BR_CO02_LOGAN": "选择结果视频：BR_CO02_LOGAN\nHannah 的选择：「请 Logan 带骑士作证」\n镜头动作：Hannah 请 Logan 收集冰卫队证词，王权线获得军方支撑。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 CROWN_03，并携带 flag「logan_witness」。",
+          "BR_CO02_TELL_HER": "选择结果视频：BR_CO02_TELL_HER\nHannah 的选择：「要求 Garrett 把全部计划告诉自己」\n镜头动作：Hannah 不再接受被排除在风险之外，路线转向亲密线。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 ROMANCE_03，并携带 flag「tell_hannah」。",
+          "BR_CO03_FULL": "选择结果视频：BR_CO03_FULL\nHannah 的选择：「把完整证据链摊开」\n镜头动作：Hannah 把军令、账本、证词连成闭环，王庭倒向你们。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 COURT_04，并携带 flag「full_evidence」。",
+          "BR_CO03_PARTIAL": "选择结果视频：BR_CO03_PARTIAL\nHannah 的选择：「只公布足够逼退 Phil 的证据」\n镜头动作：Hannah 选择保留一部分证据，Phil 被迫退一步但没有倒台。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 ROMANCE_04，并携带 flag「partial_victory」。",
+          "BR_CO03_FAIL": "选择结果视频：BR_CO03_FAIL\nHannah 的选择：「证据不全仍然开庭」\n镜头动作：Hannah 赌上自己开庭，证据链断裂后 Phil 反咬她误导国王。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火忽然压暗；Phil 把缺失的一页举起来，王庭的目光全部转向她。\n转场：画面切到 END_BAD_TRIAL，并携带 flag「failed_trial」。",
+          "BR_CO04_HANNAH": "选择结果视频：BR_CO04_HANNAH\nHannah 的选择：「摘下面具，以自己的名字作证」\n镜头动作：Hannah 以自己的名字面对王庭，真结局条件成熟。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 END_TRUE，并携带 flag「hannah_testifies」。",
+          "BR_CO04_KING": "选择结果视频：BR_CO04_KING\nHannah 的选择：「退后一步，让 Garrett 独自公布判决」\n镜头动作：Hannah 退后一步，Garrett 赢得政治胜利，但她没有站到他身边。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 END_KING，并携带 flag「king_verdict」。",
+          "BR_CO04_KNIGHTS": "选择结果视频：BR_CO04_KNIGHTS\nHannah 的选择：「请冰卫队共同作证」\n镜头动作：Hannah 让冰卫队共同作证，这不再是私情，而是整个王国反对旧权。\nHannah：真话会决定谁敢走进去。\nGarrett：证据会替我们打开门。\n动作：她把卷宗、旧印和证词并排放好，烛火照出 Phil 名字旁的裂痕。\n转场：画面切到 END_TRUE，并携带 flag「knights_testify」。",
+          "BR_DI01_APOLOGY": "选择结果视频：BR_DI01_APOLOGY\nHannah 的选择：「先开口要求他道歉并改条款」\n镜头动作：Hannah 逼 Garrett 意识到他把保护说成命令，路线回到亲密线入口。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 ROMANCE_01，并携带 flag「early_apology」。",
+          "BR_DI01_KEEP_DISTANCE": "选择结果视频：BR_DI01_KEEP_DISTANCE\nHannah 的选择：「笑着后退，保持王权距离」\n镜头动作：Hannah 笑着退后，从此每句话都像隔着面具。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 DISTANCE_02，并携带 flag「keep_distance」。",
+          "BR_DI01_ALLIE": "选择结果视频：BR_DI01_ALLIE\nHannah 的选择：「让 Allie 代为沟通」\n镜头动作：Hannah 不想亲自靠近，只能把误会交给 Allie 带去情报线。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 COURT_01，并携带 flag「allie_proxy」。",
+          "BR_DI02_WATCH": "选择结果视频：BR_DI02_WATCH\nHannah 的选择：「远远看着，不解释自己的误会」\n镜头动作：Hannah 认定 Garrett 选择了王庭规矩。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 DISTANCE_03，并携带 flag「watch_silence」。",
+          "BR_DI02_TOWER": "选择结果视频：BR_DI02_TOWER\nHannah 的选择：「去北塔等他亲自解释」\n镜头动作：Hannah 把最后一次解释机会留在北塔，路线回到亲密线。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 ROMANCE_02，并携带 flag「go_tower」。",
+          "BR_DI02_JUSTIN": "选择结果视频：BR_DI02_JUSTIN\nHannah 的选择：「接受 Justin 代为解释，误会更深」\n镜头动作：Hannah 接受外人的转述，却因此更确定 Garrett 在逃避。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 DISTANCE_03，并携带 flag「justin_mistake」。",
+          "BR_DI03_REMOVE_CROWN": "选择结果视频：BR_DI03_REMOVE_CROWN\nHannah 的选择：「等他摘下王冠再听道歉」\n镜头动作：Hannah 没有马上原谅，但在 Garrett 摘下王冠后停下脚步。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 ROMANCE_03，并携带 flag「remove_crown」。",
+          "BR_DI03_LET_GO": "选择结果视频：BR_DI03_LET_GO\nHannah 的选择：「选择自由离开」\n镜头动作：Hannah 选择自由离开，Garrett 没有追。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王冠的影子隔在两人之间。\n转场：画面切到 END_JESTER，并携带 flag「let_go」。",
+          "BR_DI03_DOUBLE_DOWN": "选择结果视频：BR_DI03_DOUBLE_DOWN\nHannah 的选择：「听见王令后彻底关上门」\n镜头动作：Hannah 把最后一点信任收回；Phil 借机反扑。\nHannah：听起来像命令。\nGarrett：我以为这是保护。\n动作：她后退一步，面具重新遮住眼神；王令递到卫兵手里，铃铛被锁进抽屉，王冠的影子彻底隔开两人。\n转场：画面切到 END_BAD_CONTROL，并携带 flag「double_down」。"
+    };
+
+    function ch(text, resultId, plot, next, effects, flag) {
+      return { text, resultId, plot, next, effects, flag };
+    }
+
+    const allNodes = { ...scenes, ...endings };
+    const endingLaneOrder = Object.keys(endings);
+    const $ = id => document.getElementById(id);
+    const statKeys = Object.keys(stats);
+
+    function routeLabel(route) { return routeInfo[route]?.[0] || route; }
+    function routeColor(route) { return routeInfo[route]?.[1] || "#ccc"; }
+
+    function applyEffects(effects = {}, flag) {
+      for (const [k, v] of Object.entries(effects)) {
+        if (stats[k] !== undefined) stats[k] += v;
+      }
+      if (flag) flags.add(flag);
+    }
+
+    function render() {
+      if (pending) return renderPending();
+      const s = allNodes[current];
+      const info = routeInfo[s.route] || routeInfo.common;
+      $("routeDot").style.background = info[1];
+      $("routeName").textContent = info[0];
+      $("sceneTitle").textContent = s.title;
+      $("sceneSummary").textContent = s.summary;
+      $("sceneScript").innerHTML = renderStoryLines(s.script);
+      if (endings[current]) {
+        $("choices").innerHTML = `<button class="primary" onclick="restart()">重新开始</button>`;
+      } else {
+        $("choices").innerHTML = s.choices.map((c, i) => `
+          <button class="choice" onclick="choose(${i})">
+            <b>${escapeHtml(c.text)}</b>
+            <span class="choicePlot">${escapeHtml(c.plot)}</span>
+            <small>选择后播放一段结果视频，然后进入：${escapeHtml(label(c.next))}</small>
+          </button>`).join("");
+      }
+      renderStats();
+      drawGraph();
+    }
+
+    function renderPending() {
+      const c = pending.choice;
+      const next = allNodes[c.next];
+      $("routeDot").style.background = routeColor(next?.route || "ending");
+      $("routeName").textContent = "选择结果视频";
+      $("sceneTitle").textContent = `选择结果 · ${c.text}`;
+      $("sceneSummary").textContent = c.plot;
+      $("sceneScript").innerHTML = renderBranchStory(c);
+      $("choices").innerHTML = `<button class="primary" onclick="continueNext()">继续进入：${escapeHtml(label(c.next))}</button>`;
+      renderStats();
+      drawGraph();
+    }
+
+    function choose(index) {
+      const s = scenes[current];
+      const c = s.choices[index];
+      stack.push({ current, pending, stats: JSON.parse(JSON.stringify(stats)), flags: [...flags], history: [...history] });
+      applyEffects(c.effects, c.flag);
+      history.push(`${s.title} → Hannah 选择「${c.text}」→ ${c.resultId} → ${label(c.next)}`);
+      pending = { from: current, choice: c };
+      render();
+    }
+
+    function continueNext() {
+      current = pending.choice.next;
+      pending = null;
+      render();
+      scrollToNode(current);
+    }
+
+    function restart() {
+      current = "COMMON_01";
+      pending = null;
+      history = [];
+      stack = [];
+      flags.clear();
+      for (const k of statKeys) stats[k] = 0;
+      render();
+      scrollToNode(current);
+    }
+
+    function back() {
+      const last = stack.pop();
+      if (!last) return;
+      current = last.current;
+      pending = last.pending;
+      history = last.history;
+      for (const k of statKeys) stats[k] = last.stats[k];
+      flags.clear();
+      last.flags.forEach(f => flags.add(f));
+      render();
+    }
+
+    function label(id) {
+      const n = allNodes[id];
+      return n ? `${id} · ${n.title}` : id;
+    }
+
+    function effectText(effects = {}, flag) {
+      const parts = Object.entries(effects).map(([k,v]) => `${k} ${v >= 0 ? "+" : ""}${v}`);
+      if (flag) parts.push(`flag: ${flag}`);
+      return parts.join(", ") || "无数值变化，但剧情已改变";
+    }
+
+    function renderStats() {
+      $("stats").innerHTML = statKeys.map(k => `<div class="stat"><b>${k}</b>${stats[k]}</div>`).join("");
+      $("flags").innerHTML = [...flags].slice(-10).map(f => `<span class="pill">${escapeHtml(f)}</span>`).join("");
+      $("history").innerHTML = history.slice(-25).map(h => `<li>${escapeHtml(h)}</li>`).join("");
+      $("endingCards").innerHTML = Object.entries(endings).map(([id, e]) => `
+        <div class="endingCard ${id === current ? "active" : ""} ${id.startsWith("END_BAD") ? "bad" : ""}" onclick="jumpNode('${escapeAttr(id)}')">
+          <b>${escapeHtml(e.title)}</b>
+          <span>${escapeHtml(e.summary)}</span>
+        </div>`).join("");
+      $("jump").value = current;
+    }
+
+    function renderStoryLines(text) {
+      return String(text).split("\n").filter(Boolean).map(raw => {
+        const line = raw.trim();
+        const m = line.match(/^([^：:]{1,16})[：:](.*)$/);
+        if (!m) return `<div class="line narration">${escapeHtml(line)}</div>`;
+        return `<div class="line"><span class="speaker">${escapeHtml(m[1])}</span>${escapeHtml(m[2].trim())}</div>`;
+      }).join("");
+    }
+
+    function renderBranchStory(choice) {
+      const raw = branchScripts[choice.resultId] || "";
+      const lines = raw.split("\n").map(x => x.trim()).filter(Boolean);
+      const get = prefix => (lines.find(x => x.startsWith(prefix)) || "").replace(prefix, "").trim();
+      const spoken = lines.filter(x => /^Garrett|^Hannah|^Phil|^Allie|^Logan|^Dean|^Tucker/.test(x) && !x.startsWith("Hannah 的选择"));
+      const parts = [];
+      const shot = get("镜头动作：") || choice.plot;
+      parts.push(`<div class="line resultCard"><span class="speaker">镜头动作</span>${escapeHtml(shot)}</div>`);
+      for (const s of spoken) parts.push(renderStoryLines(s));
+      const action = get("动作：");
+      if (action) parts.push(`<div class="line narration">${escapeHtml(action)}</div>`);
+      parts.push(`<details><summary>制作信息</summary><div class="tech">
+        结果视频：videos/branches/${escapeHtml(choice.resultId)}.mp4<br>
+        下一脚本：${escapeHtml(label(choice.next))}<br>
+        影响：${escapeHtml(effectText(choice.effects, choice.flag))}
+      </div></details>`);
+      return parts.join("");
+    }
+
+    const laneX = { common:40, crown:300, jester:560, romance:820, court:1080, distance:1340, ending:1600 };
+    function nodePos(id) {
+      const n = allNodes[id] || {};
+      const x = laneX[n.route] ?? laneX.common;
+      if (n.route === "ending") {
+        const idx = Math.max(0, endingLaneOrder.indexOf(id));
+        return { x, y: 1450 + idx * 110, w: 180, h: 54 };
+      }
+      const y = 78 + (n.layer || 0) * 230 + routeOffset(n.route);
+      return { x, y, w: 180, h: 54 };
+    }
+
+    function routeOffset(route) {
+      return { common:0, crown:0, jester:42, romance:84, court:126, distance:168, ending:84 }[route] || 0;
+    }
+
+    function branchPos(fromId, choiceIndex, nextId) {
+      const a = nodePos(fromId);
+      const b = nodePos(nextId);
+      const x = Math.min(a.x, b.x) + Math.abs(b.x - a.x) / 2 + 20;
+      const y = a.y + 72 + choiceIndex * 46;
+      return { x, y, w: 150, h: 38 };
+    }
+
+    function drawGraph() {
+      if (graphMode === "focus") return drawFocusGraph();
+      if (graphMode === "full") return drawFullGraph();
+      return drawRouteMap();
+    }
+
+    function drawRouteMap() {
+      const svg = $("graph");
+      let height = 2300;
+      svg.setAttribute("width", 1780);
+      svg.setAttribute("height", height);
+      $("graphHint").textContent = "路线总览：只显示五条路线主干和结局方向，隐藏每个选择的小支线。";
+      let html = "";
+      for (const [route, x] of Object.entries(laneX)) {
+        html += `<text class="laneLabel" x="${x}" y="28">${escapeHtml(routeLabel(route))}</text>`;
+        html += `<line x1="${x - 10}" y1="40" x2="${x - 10}" y2="${height - 40}" stroke="${routeColor(route)}" opacity=".2"/>`;
+      }
+
+      const routeChains = [
+        ["COMMON_01","COMMON_02","COMMON_03","COMMON_04"],
+        ["CROWN_01","CROWN_02","CROWN_03","CROWN_04"],
+        ["JESTER_01","JESTER_02","JESTER_03","JESTER_04"],
+        ["ROMANCE_01","ROMANCE_02","ROMANCE_03","ROMANCE_04"],
+        ["COURT_01","COURT_02","COURT_03","COURT_04"],
+        ["DISTANCE_01","DISTANCE_02","DISTANCE_03"]
+      ];
+      for (const chain of routeChains) {
+        for (let i = 0; i < chain.length - 1; i++) {
+          const a = nodePos(chain[i]);
+          const b = nodePos(chain[i + 1]);
+          const route = allNodes[chain[i + 1]]?.route || "common";
+          html += edge(a.x + a.w / 2, a.y + a.h, b.x + b.w / 2, b.y, `edge route-${route}`);
+        }
+      }
+      const gate = nodePos("COMMON_04");
+      for (const first of ["CROWN_01","JESTER_01","ROMANCE_01","COURT_01","DISTANCE_01"]) {
+        const b = nodePos(first);
+        html += edge(gate.x + gate.w, gate.y + gate.h / 2, b.x, b.y + b.h / 2, `edge route-${allNodes[first].route}`);
+      }
+      const endingLinks = [
+        ["CROWN_04","END_TRUE"],["CROWN_04","END_KING"],["CROWN_04","END_BAD_CROWN"],["JESTER_04","END_TRUE"],["JESTER_04","END_JESTER"],
+        ["ROMANCE_04","END_TRUE"],["ROMANCE_04","END_ROMANCE"],["COURT_04","END_TRUE"],["COURT_04","END_KING"],
+        ["COURT_03","END_BAD_TRIAL"],["DISTANCE_03","END_JESTER"],["DISTANCE_03","END_BAD_CONTROL"]
+      ];
+      for (const [from, to] of endingLinks) {
+        const a = nodePos(from), b = nodePos(to);
+        html += edge(a.x + a.w, a.y + a.h / 2, b.x, b.y + b.h / 2, "edge route-ending");
+      }
+
+      for (const [id, s] of Object.entries(allNodes)) {
+        const p = nodePos(id);
+        const active = id === current && !pending ? " active" : "";
+        html += drawNode(id, p, s.title, id, `node ${s.route}${active}`);
+      }
+      svg.innerHTML = html;
+    }
+
+    function drawFullGraph() {
+      const svg = $("graph");
+      let height = 2300;
+      svg.setAttribute("width", 1780);
+      svg.setAttribute("height", height);
+      $("graphHint").textContent = "完整细节：显示所有选择结果节点和跨线跳转，会比较密。";
+      let html = "";
+      for (const [route, x] of Object.entries(laneX)) {
+        html += `<text class="laneLabel" x="${x}" y="28">${escapeHtml(routeLabel(route))}</text>`;
+        html += `<line x1="${x - 10}" y1="40" x2="${x - 10}" y2="${height - 40}" stroke="${routeColor(route)}" opacity=".2"/>`;
+      }
+      for (const [id, s] of Object.entries(scenes)) {
+        const a = nodePos(id);
+        s.choices.forEach((c, i) => {
+          const bp = branchPos(id, i, c.next);
+          const b = nodePos(c.next);
+          const active = pending && pending.choice.resultId === c.resultId ? " active" : "";
+          html += edge(a.x + a.w, a.y + a.h/2, bp.x, bp.y + bp.h/2, `edge route-${allNodes[c.next]?.route || "ending"}${active}`);
+          html += edge(bp.x + bp.w, bp.y + bp.h/2, b.x, b.y + b.h/2, `edge route-${allNodes[c.next]?.route || "ending"}${active}`);
+        });
+      }
+      for (const [id, s] of Object.entries(allNodes)) {
+        const p = nodePos(id);
+        const active = id === current && !pending ? " active" : "";
+        html += drawNode(id, p, s.title, id, `node ${s.route}${active}`);
+      }
+      for (const [id, s] of Object.entries(scenes)) {
+        s.choices.forEach((c, i) => {
+          const p = branchPos(id, i, c.next);
+          const active = pending && pending.choice.resultId === c.resultId ? " active" : "";
+          html += drawNode(c.resultId, p, c.resultId.replace(/^BR_/, ""), c.text, `node branch${active}`);
+        });
+      }
+      svg.innerHTML = html;
+    }
+
+    function drawFocusGraph() {
+      const svg = $("graph");
+      const sourceId = pending ? pending.from : current;
+      const source = scenes[sourceId] || allNodes[sourceId];
+      const choices = source?.choices || [];
+      const height = Math.max(620, 180 + choices.length * 90);
+      svg.setAttribute("width", 1100);
+      svg.setAttribute("height", height);
+      $("graphHint").textContent = "当前节点展开：只显示当前脚本、它的选择结果视频、以及每个选择会进入的下一条路线。";
+
+      const srcPos = { x: 40, y: height / 2 - 34, w: 230, h: 68 };
+      let html = "";
+      html += drawNode(sourceId, srcPos, source?.title || sourceId, sourceId, `node ${source?.route || "common"}${!pending ? " active" : ""}`);
+      if (!choices.length) {
+        svg.innerHTML = html;
+        return;
+      }
+      choices.forEach((c, i) => {
+        const y = 60 + i * 88;
+        const bp = { x: 380, y, w: 210, h: 54 };
+        const dest = allNodes[c.next] || endings[c.next];
+        const dp = { x: 760, y, w: 230, h: 54 };
+        const active = pending && pending.choice.resultId === c.resultId ? " active" : "";
+        html += edge(srcPos.x + srcPos.w, srcPos.y + srcPos.h / 2, bp.x, bp.y + bp.h / 2, `edge route-${dest?.route || "ending"}${active}`);
+        html += edge(bp.x + bp.w, bp.y + bp.h / 2, dp.x, dp.y + dp.h / 2, `edge route-${dest?.route || "ending"}${active}`);
+        html += drawNode(c.resultId, bp, c.resultId.replace(/^BR_/, ""), c.text, `node branch${active}`);
+        html += drawNode(c.next, dp, dest?.title || c.next, `${c.next} · ${routeLabel(dest?.route || "ending")}`, `node ${dest?.route || "ending"}`);
+      });
+      svg.innerHTML = html;
+    }
+
+    function edge(x1,y1,x2,y2,cls) {
+      const mx = (x1+x2)/2;
+      return `<path class="${cls}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`;
+    }
+
+    function drawNode(id, p, title, sub, cls) {
+      return `<g class="${cls}" data-id="${escapeHtml(id)}" onclick="jumpNode('${escapeAttr(id)}')">
+        <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"></rect>
+        <text x="${p.x+9}" y="${p.y+19}">${escapeHtml(title).slice(0, 22)}</text>
+        <text class="sub" x="${p.x+9}" y="${p.y+36}">${escapeHtml(sub).slice(0, 24)}</text>
+      </g>`;
+    }
+
+    function jumpNode(id) {
+      if (allNodes[id]) {
+        current = id;
+        pending = null;
+        render();
+        return;
+      }
+      for (const [from, s] of Object.entries(scenes)) {
+        const c = s.choices.find(x => x.resultId === id);
+        if (c) {
+          pending = { from, choice: c };
+          render();
+          return;
+        }
+      }
+    }
+
+    function scrollToNode(id) {
+      const el = document.querySelector(`[data-id="${CSS.escape(id)}"]`);
+      if (!el) return;
+      const box = el.getBBox();
+      $("graphWrap").scrollTo({ left: Math.max(0, box.x - 90), top: Math.max(0, box.y - 170), behavior: "smooth" });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+    function escapeAttr(str) { return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    $("restart").onclick = restart;
+    $("back").onclick = back;
+    $("locate").onclick = () => scrollToNode(pending ? pending.choice.resultId : current);
+    $("graphMode").onchange = e => {
+      graphMode = e.target.value;
+      drawGraph();
+      scrollToNode(pending ? pending.choice.resultId : current);
+    };
+    $("jump").innerHTML = Object.entries(allNodes).map(([id, s]) => `<option value="${id}">${id} · ${escapeHtml(s.title)}</option>`).join("");
+    $("jump").onchange = e => { current = e.target.value; pending = null; render(); scrollToNode(current); };
+    render();
+  </script>
+</body>
+</html>
